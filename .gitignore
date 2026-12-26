@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data, features and models are never committed
+/data/
+/artifacts/
+/runs/
+*.pth
+*.pt
+*.npz
+*.dat
+*.dat.bz2
+*.mp4
+*.avi
+*.mkv
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+.env

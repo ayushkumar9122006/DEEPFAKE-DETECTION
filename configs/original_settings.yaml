@@ -1,0 +1,13 @@
+# Settings of the original "2.Ours-Mod" scripts, for comparison with configs/default.yaml.
+# Bugs that made those scripts crash or mislabel videos are not reproduced.
+clustering:
+  method: kmeans
+  standardize: false
+  texture_arithmetic: legacy_uint8
+
+training:
+  selection_interval: 80
+  selection_fraction: 0.2
+
+inference:
+  feature: projection

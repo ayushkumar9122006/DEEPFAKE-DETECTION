@@ -1,0 +1,19 @@
+{
+  "hardware": "x86_64",
+  "device": "cpu",
+  "torch": "2.16.0+cpu",
+  "threads": 4,
+  "repeats": 9,
+  "loss_batch32_ms": {
+    "original": 4.11,
+    "refactored": 0.09
+  },
+  "encoder_batch4_224px_ms": {
+    "original": 650.78,
+    "refactored": 511.84
+  },
+  "encoder_parameters": {
+    "original": 92963776,
+    "refactored": 88231808
+  }
+}

@@ -1,0 +1,19 @@
+# Closest available approximation of Qiao et al. (2024): Xception, SupCon weighting,
+# constant learning rate. Augmentation still follows this project (no random erasing).
+model:
+  name: xception
+  image_size: 299
+  patch_size: 13              # unused by Xception; must divide image_size
+
+training:
+  batch_size: 64
+  epochs: 1000
+  learning_rate: 0.0001
+  scheduler: constant
+  same_class_weight: 1.0
+  selection_interval: 100
+  selection_fraction: 0.2
+  reinit_after_selection: true
+
+inference:
+  feature: encoder

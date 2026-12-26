@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deepfake-detection"
+description = "Unsupervised deepfake video detection with texture clustering and contrastive learning"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+    "pillow>=10.2",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+landmarks = ["dlib>=19.24"]
+dev = ["einops>=0.7", "mypy>=1.10", "pre-commit>=3.7", "pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+dfd = "deepfake_detection.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "deepfake_detection.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "N", "RUF", "SIM", "UP", "W"]
+ignore = ["N812", "RUF002"]
+
+[tool.mypy]
+files = ["src"]
+ignore_missing_imports = true
