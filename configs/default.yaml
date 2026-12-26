@@ -1,0 +1,47 @@
+# Corrected pipeline. These values equal the built-in defaults in utils/config.py.
+seed: 42
+
+preprocessing:
+  frames_per_video: 32        # sampled uniformly
+  crop_scale: 1.3
+  face_size: 299
+  min_face_confidence: 0.9
+
+clustering:
+  method: kmeans              # kmeans | gmm
+  standardize: true           # Laws energies differ by orders of magnitude
+  texture_arithmetic: float32 # float32 | legacy_uint8
+  covariance_type: full       # gmm only
+  min_video_confidence: 0.0   # drop videos whose frames agree less than this
+
+model:
+  name: m2tr_inspired         # m2tr_inspired | xception (upstream baseline)
+  image_size: 224
+  patch_size: 16
+  dim: 768
+  depth: 12
+  heads: 12
+  mlp_dim: 3072
+  projection_dim: 128
+
+training:
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001        # peak rate for onecycle, as in the 2025-05-16 run log
+  scheduler: onecycle         # onecycle | constant
+  weight_decay: 0.0001
+  temperature: 0.07
+  same_class_weight: 0.5      # 1.0 = SupCon
+  selection_interval: 0       # epochs between confident-sample selections, 0 = off
+  selection_fraction: 0.2
+  reinit_after_selection: false
+  early_stopping_patience: 0  # 0 = off
+  checkpoint_interval: 10
+  num_workers: 4
+  mixed_precision: true
+
+inference:
+  feature: encoder            # encoder (paper) | projection (original scripts)
+  max_frames: null            # null = every frame
+  batch_size: 32
+  min_correlations: 3
