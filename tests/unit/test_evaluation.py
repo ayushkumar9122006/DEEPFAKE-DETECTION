@@ -48,6 +48,8 @@ def test_pseudo_label_metrics_ignore_cluster_names():
         ("ffpp", "033", REAL),
         ("ffpp", "033_097", FAKE),
         ("ffpp", "DF_033_097", FAKE),
+        ("ffpp", "original_sequences__youtube__c23__videos__033", REAL),
+        ("ffpp", "manipulated_sequences__Deepfakes__c23__videos__033_097", FAKE),
         ("celebdf", "id4_0003", REAL),
         ("celebdf", "00248", REAL),
         ("celebdf", "id4_id9_0006", FAKE),

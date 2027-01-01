@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import random
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
+from pathlib import Path
 
 from deepfake_detection.datasets.manifest import FaceRecord
 from deepfake_detection.datasets.naming import source_identities
@@ -74,6 +76,34 @@ def assign_splits(
         assignment.update(dict.fromkeys(videos, name))
     result = [replace(record, split=assignment[record.video_key]) for record in records]
     check_split_integrity(result, group_by)
+    return result
+
+
+def read_official_split(directory: str | Path) -> dict[str, str]:
+    """Read FaceForensics++-style ``train/val/test.json`` files into ``{identity: split}``.
+
+    Each file lists pairs of source identities, e.g. ``[["071", "054"], ...]``.
+    """
+    result: dict[str, str] = {}
+    for name in SPLITS:
+        pairs = json.loads((Path(directory) / f"{name}.json").read_text(encoding="utf-8"))
+        for identity in (str(i) for pair in pairs for i in pair):
+            if result.setdefault(identity, name) != name:
+                raise ValueError(f"Identity {identity} is in both {result[identity]} and {name}")
+    return result
+
+
+def apply_official_split(
+    records: Sequence[FaceRecord], official: dict[str, str]
+) -> list[FaceRecord]:
+    """Assign splits by source identity. Uncovered or mixed videos are an error."""
+    result = []
+    for record in records:
+        splits = {official.get(i, "") for i in source_identities(record.video_id)}
+        if len(splits) != 1 or "" in splits:
+            raise ValueError(f"{record.video_key} is not covered by one official split")
+        result.append(replace(record, split=splits.pop()))
+    check_split_integrity(result, "identity")
     return result
 
 

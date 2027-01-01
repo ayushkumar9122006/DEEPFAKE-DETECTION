@@ -10,7 +10,12 @@ from deepfake_detection.datasets.naming import (
     parse_face_filename,
     source_identities,
 )
-from deepfake_detection.datasets.splits import assign_splits, check_split_integrity
+from deepfake_detection.datasets.splits import (
+    apply_official_split,
+    assign_splits,
+    check_split_integrity,
+    read_official_split,
+)
 
 
 @pytest.mark.parametrize(
@@ -71,6 +76,19 @@ def test_identity_split_has_no_leakage_and_is_order_independent():
     }
     again = assign_splits(records[::-1], seed=1)
     assert {r.video_id: r.split for r in again} == videos
+
+
+def test_official_split(tmp_path):
+    for name, pairs in {"train": '[["000","001"]]', "val": '[["002","003"]]', "test": "[]"}.items():
+        (tmp_path / f"{name}.json").write_text(pairs)
+    official = read_official_split(tmp_path)
+    split = {r.video_id: r.split for r in apply_official_split(_ffpp(2), official)}
+    assert split["000"] == split["001_000"] == "train" and split["002_003"] == "val"
+    with pytest.raises(ValueError, match="not covered"):
+        apply_official_split(_ffpp(3), official)
+    (tmp_path / "test.json").write_text('[["000","002"]]')
+    with pytest.raises(ValueError, match="in both"):
+        read_official_split(tmp_path)
 
 
 def test_video_split_can_leak_identities_and_is_detected():

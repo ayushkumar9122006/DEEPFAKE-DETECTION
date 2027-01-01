@@ -44,5 +44,6 @@ videos connected through shared identities into the same split (72/14/14 by defa
 error when this is impossible, as for Celeb-DF, where the swaps chain almost all identities together.
 Use the official test list there, or `--group-by video` and report that identities overlap.
 
-Results comparable with other papers require the official FF++ split. To use it, fill the `split`
-column of the manifest from the published lists.
+Results comparable with other papers require the official FF++ split. Download `train.json`, `val.json`
+and `test.json` from the `dataset/splits` folder of the FaceForensics repository and run
+`dfd split --official-dir <folder> ...`.

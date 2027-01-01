@@ -70,6 +70,14 @@ def test_all_stages(workspace, capsys):
     assert single["label"] == cohort["003"]["label"]
     assert single["score"] == pytest.approx(cohort["003"]["score"])
 
+    # Restricting prediction to the test split.
+    split = workspace / "split_predictions.json"
+    assert _run(workspace, "predict", "--video-dir", workspace / "videos", "--manifest",
+                workspace / "split.csv", "--split", "test", "--checkpoint", run / "best.pth",
+                "--authenticator", auth, "--output", split) == 0  # fmt: skip
+    expected = {r.video_id for r in records if r.split == "test"}
+    assert {p["video_id"] for p in json.loads(split.read_text())} == expected
+
     # A different encoder invalidates the fitted centroids.
     assert _run(workspace, "predict", "--video", workspace / "videos/003.avi",
                 "--checkpoint", run / "last.pth", "--authenticator", auth) == (

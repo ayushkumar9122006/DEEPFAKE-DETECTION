@@ -1,0 +1,3 @@
+# Short end-to-end check on a few videos. The resulting metrics are meaningless.
+training:
+  epochs: 2

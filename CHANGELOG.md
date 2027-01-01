@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `dfd split --official-dir` for the published FaceForensics++ split.
+- `--manifest` and `--split` for `fit-authenticator` and `predict`, and a global `--seed`.
+- `scripts/run_experiment.sh` and a [training guide](docs/TRAINING_GUIDE.md).
+
+### Removed
+- The PDF of the IEEE paper, which may not be redistributed.
+
 ## 0.2.0
 
 ### Added
