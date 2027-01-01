@@ -6,6 +6,8 @@
 - `dfd split --official-dir` for the published FaceForensics++ split.
 - `--manifest` and `--split` for `fit-authenticator` and `predict`, and a global `--seed`.
 - `scripts/run_experiment.sh` and a [training guide](docs/TRAINING_GUIDE.md).
+- README screenshots (`scripts/make_figures.py`), contribution and workflow sections.
+- Issue and pull request templates, and a CI job for the package, script and audit.
 
 ### Removed
 - The PDF of the IEEE paper, which may not be redistributed.

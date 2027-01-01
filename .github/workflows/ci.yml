@@ -15,8 +15,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -33,3 +33,24 @@ jobs:
         run: mypy
       - name: Test
         run: pytest
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check the experiment script
+        run: shellcheck scripts/run_experiment.sh
+      - name: Install the built package with CPU PyTorch
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install build
+          python -m build
+          pip install dist/*.whl
+          dfd --help
+      - name: Recompute the original results
+        run: |
+          python scripts/audit_legacy_results.py
+          git diff --exit-code experiments/

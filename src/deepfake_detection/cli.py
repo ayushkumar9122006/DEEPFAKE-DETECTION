@@ -294,7 +294,9 @@ def cmd_evaluate(args: argparse.Namespace, config: Config) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="dfd", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="dfd", description="Unsupervised deepfake video detection."
+    )
     parser.add_argument("--config", help="YAML configuration (default: built-in values)")
     parser.add_argument("--seed", type=int, help="Override the seed of the configuration")
     commands = parser.add_subparsers(dest="command", required=True)
