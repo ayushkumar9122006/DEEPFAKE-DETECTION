@@ -5,6 +5,8 @@
 3. Run `ruff check . && ruff format --check . && mypy && pytest`.
 4. Add a test for every behaviour change.
 
+Use the issue templates to report a bug or an experiment result.
+
 Rules that protect the research claims:
 
 - Code under `preprocessing`, `datasets`, `clustering`, `models`, `training` and `inference` must
