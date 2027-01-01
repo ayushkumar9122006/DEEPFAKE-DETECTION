@@ -146,6 +146,15 @@ The output has this form (values from a software test with a tiny model, not a r
 `score` is the share of frames in the fake cluster. It is not a probability and proves nothing about a
 video on its own.
 
+**Or run all steps at once** for FaceForensics++, including evaluation on the test split:
+
+```bash
+VIDEOS=data/ffpp LANDMARKS=data/shape_predictor_68_face_landmarks.dat \
+  OFFICIAL_SPLIT=data/splits SEED=0 bash scripts/run_experiment.sh
+```
+
+The [training guide](docs/TRAINING_GUIDE.md) explains data access, hardware and how to report results.
+
 **5. Evaluate.** `truth.csv` has the columns `video_id,label`.
 
 ```bash
@@ -161,11 +170,11 @@ configs/        default, original-settings and upstream-baseline configurations
 src/deepfake_detection/
   preprocessing/  datasets/  clustering/  models/  training/  inference/  evaluation/  utils/
   cli.py          the dfd command
-scripts/        audit of the original results, benchmark
+scripts/        full experiment, audit of the original results, benchmark
 tests/          unit and integration tests, including equivalence with the original code
 experiments/    recomputed results and benchmark output
-docs/           audit, methodology, architecture, datasets, evaluation, development
-legacy/         the original project, unchanged
+docs/           audit, training guide, methodology, architecture, datasets, evaluation, development
+legacy/         the original project
 ```
 
 ## Limitations

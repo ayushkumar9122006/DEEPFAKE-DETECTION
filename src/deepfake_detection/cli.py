@@ -60,10 +60,17 @@ def cmd_index(args: argparse.Namespace, config: Config) -> None:
 
 def cmd_split(args: argparse.Namespace, config: Config) -> None:
     from deepfake_detection.datasets.manifest import read_manifest, write_manifest
-    from deepfake_detection.datasets.splits import assign_splits
+    from deepfake_detection.datasets.splits import (
+        apply_official_split,
+        assign_splits,
+        read_official_split,
+    )
 
     records = [record for path in args.manifest for record in read_manifest(path)]
-    records = assign_splits(records, tuple(args.ratios), args.group_by, config.seed)
+    if args.official_dir:
+        records = apply_official_split(records, read_official_split(args.official_dir))
+    else:
+        records = assign_splits(records, tuple(args.ratios), args.group_by, config.seed)
     write_manifest(records, args.output)
     videos = {r.video_key: r.split for r in records}
     logger.info("Videos per split: %s", dict(Counter(videos.values())))
@@ -194,18 +201,34 @@ def _extractor(args: argparse.Namespace, config: Config):
     return VideoFeatureExtractor(model, config, detector, device), file_digest(args.checkpoint)
 
 
-def _collect(directory: str, extractor) -> list:
+def _collect(args: argparse.Namespace, extractor) -> list:
+    """Extract features of the videos in a folder, optionally of one manifest split only."""
+    from deepfake_detection.datasets.manifest import read_manifest
     from deepfake_detection.preprocessing.extract import make_video_id
     from deepfake_detection.preprocessing.video_reader import VideoError, list_videos
 
-    root, videos = Path(directory).resolve(), []
+    if (args.manifest is None) != (args.split is None):
+        raise ValueError("--manifest and --split must be given together")
+    wanted, known = None, set()
+    if args.manifest:
+        records = read_manifest(args.manifest)
+        known = {r.video_id for r in records}
+        wanted = {r.video_id for r in records if r.split == args.split}
+    root, videos, unlisted = Path(args.video_dir).resolve(), [], 0
     for path in list_videos(root):
+        video_id = make_video_id(path, root)
+        if wanted is not None and video_id not in wanted:
+            unlisted += video_id not in known
+            continue
         try:
-            videos.append(extractor(path, make_video_id(path, root)))
+            videos.append(extractor(path, video_id))
         except VideoError as error:
             logger.warning("%s", error)
+    if unlisted:
+        # Preprocessing found no face in them, so they belong to no split.
+        logger.warning("%d videos are not in the manifest and were skipped", unlisted)
     if not videos:
-        raise ValueError(f"No readable videos in {directory}")
+        raise ValueError(f"No readable videos selected in {args.video_dir}")
     return videos
 
 
@@ -213,7 +236,7 @@ def cmd_fit_authenticator(args: argparse.Namespace, config: Config) -> None:
     from deepfake_detection.inference.authenticator import Authenticator
 
     extractor, digest = _extractor(args, config)
-    videos = _collect(args.video_dir, extractor)
+    videos = _collect(args, extractor)
     settings = config.inference
     authenticator = Authenticator.fit(
         videos, settings.min_correlations, config.seed, digest, settings.feature
@@ -232,7 +255,7 @@ def cmd_predict(args: argparse.Namespace, config: Config) -> None:
     extractor, digest = _extractor(args, config)
     if authenticator.encoder_id != digest:
         raise ValueError("The authenticator was fitted with a different checkpoint")
-    videos = [extractor(args.video)] if args.video else _collect(args.video_dir, extractor)
+    videos = [extractor(args.video)] if args.video else _collect(args, extractor)
     results = [asdict(authenticator.predict(video)) for video in videos]
     if args.output:
         _write_json(args.output, results)
@@ -273,12 +296,17 @@ def cmd_evaluate(args: argparse.Namespace, config: Config) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dfd", description=__doc__)
     parser.add_argument("--config", help="YAML configuration (default: built-in values)")
+    parser.add_argument("--seed", type=int, help="Override the seed of the configuration")
     commands = parser.add_subparsers(dest="command", required=True)
 
     def add(name: str, handler, help_text: str) -> argparse.ArgumentParser:
         command = commands.add_parser(name, help=help_text)
         command.set_defaults(handler=handler)
         return command
+
+    def add_split_filter(command: argparse.ArgumentParser) -> None:
+        command.add_argument("--manifest", help="Use only the videos of one split of this manifest")
+        command.add_argument("--split", choices=("train", "val", "test"))
 
     p = add("preprocess", cmd_preprocess, "Extract face crops from videos")
     p.add_argument("--video-dir", required=True)
@@ -295,6 +323,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--manifest", required=True, nargs="+")
     p.add_argument("--output", required=True)
     p.add_argument("--ratios", type=float, nargs=3, default=(0.72, 0.14, 0.14))
+    p.add_argument("--official-dir", help="Folder with FF++ train.json, val.json and test.json")
     p.add_argument("--group-by", choices=("identity", "video"), default="identity")
 
     p = add("texture", cmd_texture, "Stage 1a: Laws texture features of eyes and teeth")
@@ -324,6 +353,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-frames", type=int)
     p.add_argument("--device")
 
+    add_split_filter(p)
+
     p = add("predict", cmd_predict, "Classify one video or a folder")
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("--video")
@@ -333,6 +364,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--output")
     p.add_argument("--max-frames", type=int)
     p.add_argument("--device")
+
+    add_split_filter(p)
 
     p = add("evaluate", cmd_evaluate, "Compare predictions with ground truth")
     p.add_argument("--predictions", required=True)
@@ -347,7 +380,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
-        args.handler(args, Config.load(args.config))
+        config = Config.load(args.config)
+        if args.seed is not None:
+            config.seed = args.seed
+        args.handler(args, config)
     except (ValueError, OSError, RuntimeError, ImportError, KeyError) as error:
         logger.error("%s: %s", type(error).__name__, error)
         return 1

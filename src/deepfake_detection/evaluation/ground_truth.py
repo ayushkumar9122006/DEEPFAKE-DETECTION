@@ -21,14 +21,19 @@ _RULES: dict[str, tuple[str, str]] = {
 
 
 def label_from_name(video_id: str, dataset: str) -> int:
-    """Derive real (0) or fake (1) from the dataset's file naming."""
+    """Derive real (0) or fake (1) from the dataset's file naming.
+
+    Identifiers from nested folders (``manipulated_sequences__...__033_097``) are judged by their
+    last component.
+    """
     if dataset not in _RULES:
         raise ValueError(f"No naming rule for dataset '{dataset}'. Known: {sorted(_RULES)}")
     real, fake = _RULES[dataset]
-    if re.fullmatch(real, video_id):
-        return REAL
-    if re.fullmatch(fake, video_id):
-        return FAKE
+    for name in (video_id, video_id.split("__")[-1]):
+        if re.fullmatch(real, name):
+            return REAL
+        if re.fullmatch(fake, name):
+            return FAKE
     raise ValueError(f"'{video_id}' does not follow the {dataset} naming convention")
 
 

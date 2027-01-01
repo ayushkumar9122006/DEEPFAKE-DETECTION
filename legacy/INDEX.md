@@ -1,7 +1,7 @@
 # Original material
 
-This folder is the unmodified record of the original experiments (formerly
-`Deepfake-Detection-main/`). The maintained code is in [`../src`](../src).
+This folder is the record of the original experiments (formerly
+`Deepfake-Detection-main/`). Only `.DS_Store` and the copyrighted paper PDF were removed. The maintained code is in [`../src`](../src).
 
 | Path | Content |
 |---|---|
@@ -15,6 +15,5 @@ This folder is the unmodified record of the original experiments (formerly
 | `3.Our-Result/` | Pseudo-labels, logs and predictions. The folder `800k` holds 126,039 images |
 | `ResizedVin/`, `5.Help/` | Further pseudo-label runs, plots, predictions and shell notes |
 | `resultSHH/training.log` | Learning rate and duration for 79 epochs; no loss values |
-| `Fully_Unsupervised_...pdf` | The paper (see [`../NOTICE.md`](../NOTICE.md) on redistribution) |
 
 The scripts do not run as they are. The reasons are listed in [`../docs/AUDIT.md`](../docs/AUDIT.md).
